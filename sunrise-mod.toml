@@ -1,0 +1,15 @@
+# jeiA: a tiny server-side mod. Present = on; remove it to turn it off.
+id = "unify_lib"
+name = "Unify Lib"
+version = "0.1.0"
+description = "Same material, any mod: a recipe that names one mod's rubber, ingot, nugget, dust, plate or gem takes every item of its conventional c: tag (c:rubbers, c:ingots/tin...). Widens an ingredient only when its item is in exactly one such tag; the server's recipes change, so JEI shows the wider ingredient and \"+\" moves any of them."
+authors = ["Joeypc6"]
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+# Pinned to the Sunrise Nightly 2026-11-16 (2d81263), as the other ports.
+sunrise = "7b1d7c102f8ecec4e9a0a6cb4ab2a68913907cf8"
+mixins = "5a64af938ec86b00d53d16a408aabc0038fb3e57"
