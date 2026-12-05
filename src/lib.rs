@@ -82,7 +82,7 @@ fn material_tags<'h>(
     let mut out = BTreeMap::new();
     for name in &names {
         let Ok(id) = Identifier::parse(name) else { continue };
-        match tags.key(&id).map(|k| tags.items(k)) {
+        match tags.key(&id).map(|k| tags.items(k.typed())) {
             Some(TagMembers::Members(items)) => {
                 let ids = items.into_iter().filter_map(|k| item_id(k).map(str::to_owned));
                 out.insert(name.clone(), ids.collect());
@@ -187,21 +187,16 @@ impl Hooks for Mod {
     }
 
     fn register_client_commands(&self, _host: &mut dyn ClientHost, event: &mut RegisterClientCommandsEvent<'_>) {
-        event.commands.push(Command::new("unify"));
-    }
-
-    /// `/unify`: what the last load widened (single player, where the server is the window's own).
-    fn command(&self, host: &mut dyn ClientHost, event: &mut CommandEvent<'_>) -> Flow {
-        if event.command.trim_start_matches('/').trim() != "unify" {
-            return Flow::Continue;
-        }
-        let line = lock(&STATUS).clone();
-        let line = if line.is_empty() {
-            "[unify_lib] no load seen in this process (a remote server?)".to_owned()
-        } else {
-            line
-        };
-        let _ = host.chat_line(Text::literal(line));
-        Flow::Cancel
+        // Report the last load in single player, where the server shares this process.
+        event.commands.push(Command::new("unify").executes_client(|host, _invocation| {
+            let line = lock(&STATUS).clone();
+            let line = if line.is_empty() {
+                "[unify_lib] no load seen in this process (a remote server?)".to_owned()
+            } else {
+                line
+            };
+            let _ = host.chat_line(Text::literal(line));
+            Some(1)
+        }));
     }
 }
